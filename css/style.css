@@ -189,3 +189,6 @@ th { color: #2e5b27; }
 .tela-login { max-width: 440px; margin: 24px auto; }
 .tela-login .acoes-form .botao { flex: 1; }
 .barra-usuario[hidden] { display: none; }
+
+/* Logo FO nos créditos (rodapé) */
+.logo-fo-rodape{height:56px;border-radius:10px;margin-bottom:6px}
