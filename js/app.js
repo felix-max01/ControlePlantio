@@ -161,7 +161,7 @@ function textoExtras(extras) {
 
 /* ================= Abas ================= */
 
-// Troca para uma tela principal (inicio, lancar, historico, lavoura, backup).
+// Troca para uma tela principal (inicio, lancar, relatorios, lavoura, backup).
 function irParaAba(nome) {
   document.querySelectorAll(".aba").forEach((b) =>
     b.classList.toggle("ativa", b.dataset.aba === nome));
@@ -187,7 +187,7 @@ function montarAbas() {
   document.querySelectorAll(".subaba").forEach((botao) => {
     botao.addEventListener("click", () => irParaSubaba(botao.dataset.subaba));
   });
-  // Atalhos do painel geral (ex.: "Novo lançamento", "Ver histórico").
+  // Atalhos do painel geral (ex.: "Novo lançamento", "Ver relatórios").
   document.querySelectorAll("[data-ir]").forEach((botao) => {
     botao.addEventListener("click", () => irParaAba(botao.dataset.ir));
   });
@@ -581,7 +581,7 @@ function barrasFinanceiras(totais, limite) {
     </div>`).join("");
 }
 
-// Painel financeiro + histórico, sempre a partir dos filtros atuais.
+// Painel financeiro + relatórios, sempre a partir dos filtros atuais.
 function renderizarFinanceiro() {
   // Aviso quando a tabela lancamentos ainda não existe no Supabase.
   const aviso = $("avisoFinanceiro");
@@ -631,7 +631,7 @@ function renderizarFinanceiro() {
   renderizarGraficoMeses(itens);
   $("gastosPorCategoria").innerHTML = barrasFinanceiras(porCategoria, 6);
 
-  // Histórico com editar/excluir.
+  // Relatórios: lista de lançamentos com editar/excluir.
   $("listaLancamentos").innerHTML = itens.length
     ? `<div class="rolagem"><table>
          <tr><th>Data</th><th>Descrição</th><th>Fase · Categoria</th>
@@ -720,7 +720,7 @@ async function salvarLancamento(evento) {
   }
   limparFormLancamento();
   await carregarDados();
-  irParaAba("historico"); // mostra o lançamento recém-salvo na lista
+  irParaAba("relatorios"); // mostra o lançamento recém-salvo na lista
 }
 
 function editarLancamento(id) {
@@ -975,6 +975,8 @@ async function atualizarTelaAutenticacao(usuario) {
   const precisaLogin = Api.usandoBanco && !usuario;
   $("telaLogin").hidden = !precisaLogin;
   $("areaSistema").hidden = precisaLogin;
+  // Fundo agro + formulário de vidro só enquanto o login está aberto.
+  document.body.classList.toggle("com-login", precisaLogin);
   $("barraUsuario").hidden = !Api.usandoBanco || !usuario;
   if (usuario) $("emailUsuario").textContent = usuario.email || "";
 
@@ -994,8 +996,42 @@ async function atualizarTelaAutenticacao(usuario) {
   }
 }
 
+
+// Ícones do botão de olho (mostrar/esconder senha), em SVG inline.
+const ICONE_OLHO =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
+  'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+  '<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const ICONE_OLHO_FECHADO =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
+  'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+  '<path d="M17.94 17.94A10.6 10.6 0 0 1 12 19c-7 0-11-7-11-7a17.6 17.6 0 0 1 4.06-4.94' +
+  'M9.9 4.24A9.5 9.5 0 0 1 12 4c7 0 11 8 11 8a17.7 17.7 0 0 1-2.16 3.19' +
+  'M14.12 14.12A3 3 0 1 1 9.88 9.88"/><line x1="2" y1="2" x2="22" y2="22"/></svg>';
+
+// Liga os botões de olho dos campos de senha (login/cadastro, que usam
+// o mesmo campo, e nova senha): alterna entre mostrar e esconder.
+function montarOlhosSenha() {
+  document.querySelectorAll(".botao-olho").forEach((botao) => {
+    const campo = $(botao.dataset.alvo);
+    if (!campo) return;
+    botao.innerHTML = ICONE_OLHO;
+    botao.addEventListener("click", () => {
+      const mostrar = campo.type === "password";
+      campo.type = mostrar ? "text" : "password";
+      botao.innerHTML = mostrar ? ICONE_OLHO_FECHADO : ICONE_OLHO;
+      botao.setAttribute("aria-pressed", String(mostrar));
+      const rotulo = mostrar ? "Esconder senha" : "Mostrar senha";
+      botao.setAttribute("aria-label", rotulo);
+      botao.title = rotulo;
+      campo.focus();
+    });
+  });
+}
+
 // Liga os botões da tela de login e da barra do usuário.
 function montarLogin() {
+  montarOlhosSenha();
   const mensagem = (texto) => { $("mensagemLogin").textContent = texto; };
 
   $("formLogin").addEventListener("submit", async (evento) => {
@@ -1049,6 +1085,7 @@ function montarLogin() {
     $("formNovaSenha").hidden = false;
     $("telaLogin").hidden = false;
     $("areaSistema").hidden = true;
+    document.body.classList.add("com-login");
   }
   $("formNovaSenha").addEventListener("submit", async (evento) => {
     evento.preventDefault();

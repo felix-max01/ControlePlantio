@@ -23,16 +23,19 @@ uma. Criado por **Félix Oliveira**.
   terra, Plantio, Adubação, Defesa/Tratos, Mão de obra, Colheita,
   Pós-colheita e Receita) e categoria dependente da fase, com descrição,
   valor em R$, sacas de 60 kg (nas culturas em sacas), data, safra e talhão.
-- **Histórico**: lista de lançamentos com editar/excluir; filtros de
-  safra e talhão no topo valem para Início, Histórico e exportações.
+- **Relatórios**: lista de lançamentos com editar/excluir e os botões de
+  exportar em **planilha XLSX** (com aba de resumo) e em **PDF**; filtros
+  de safra e talhão no topo valem para Início, Relatórios e exportações.
 - **Lavoura**: talhões, plantios e colheitas em sub-abas.
-- **Backup**: fazer/subir backup e exportar em **planilha XLSX**
-  (com aba de resumo) e em **PDF**.
+- **Backup**: só fazer/subir backup (baixar e restaurar o JSON).
 - **Login multiusuário** (modo banco): cada pessoa cria sua conta com
   e-mail e senha na própria tela do sistema e só vê/edita os próprios
   dados — dá para entregar o mesmo link para várias pessoas, cada uma
   com seu controle separado. Tem criar conta, entrar, sair e
-  "esqueci minha senha" (link de recuperação por e-mail).
+  "esqueci minha senha" (link de recuperação por e-mail). A tela de
+  login tem fundo agro meio opaco, formulário estilo vidro
+  (transparente com desfoque) e botão de olho para mostrar/esconder
+  a senha.
 - **Filtros** por cultura (seletor no topo) e por talhão nas listas.
 - **Backup**: botão para baixar os dados da sua conta em JSON e botão para
   subir um backup e restaurar (com confirmação antes de substituir;

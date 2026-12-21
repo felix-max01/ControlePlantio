@@ -7,7 +7,7 @@
   <!-- Folha de estilos principal -->
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body class="com-login">
 
   <!-- ===== Cabeçalho ===== -->
   <header class="topo">
@@ -35,8 +35,12 @@
                placeholder="voce@exemplo.com">
       </label>
       <label>Senha
-        <input id="loginSenha" type="password" required minlength="6"
-               autocomplete="current-password" placeholder="Sua senha">
+        <span class="campo-senha">
+          <input id="loginSenha" type="password" required minlength="6"
+                 autocomplete="current-password" placeholder="Sua senha">
+          <button type="button" class="botao-olho" data-alvo="loginSenha"
+                aria-label="Mostrar senha" aria-pressed="false" title="Mostrar senha"></button>
+        </span>
       </label>
       <div class="acoes-form">
         <button type="submit" class="botao principal" id="botaoEntrar">Entrar</button>
@@ -48,8 +52,12 @@
     <!-- Formulário que aparece ao voltar pelo link de recuperação de senha -->
     <form id="formNovaSenha" hidden>
       <label>Nova senha
-        <input id="novaSenha" type="password" required minlength="6"
-               autocomplete="new-password" placeholder="Pelo menos 6 caracteres">
+        <span class="campo-senha">
+          <input id="novaSenha" type="password" required minlength="6"
+                 autocomplete="new-password" placeholder="Pelo menos 6 caracteres">
+          <button type="button" class="botao-olho" data-alvo="novaSenha"
+                aria-label="Mostrar senha" aria-pressed="false" title="Mostrar senha"></button>
+        </span>
       </label>
       <div class="acoes-form">
         <button type="submit" class="botao principal">Salvar nova senha</button>
@@ -71,7 +79,7 @@
     <span id="unidadeAtual" class="dica"></span>
   </section>
 
-  <!-- ===== Filtros do financeiro (valem para Início, Histórico e exportações) ===== -->
+  <!-- ===== Filtros do financeiro (valem para Início, Relatórios e exportações) ===== -->
   <section class="cartao filtros-gerais">
     <div class="grade-2">
       <label>Safra
@@ -87,7 +95,7 @@
   <nav class="abas" aria-label="Navegação principal">
     <button data-aba="inicio" class="aba ativa">🏠 Início</button>
     <button data-aba="lancar" class="aba">➕ Lançar</button>
-    <button data-aba="historico" class="aba">🧾 Histórico</button>
+    <button data-aba="relatorios" class="aba">📊 Relatórios</button>
     <button data-aba="lavoura" class="aba">🌱 Lavoura</button>
     <button data-aba="backup" class="aba">💾 Backup</button>
   </nav>
@@ -123,7 +131,7 @@
       </div>
       <div class="acoes-form atalhos">
         <button type="button" class="botao principal" data-ir="lancar">➕ Novo lançamento</button>
-        <button type="button" class="botao" data-ir="historico">Ver histórico</button>
+        <button type="button" class="botao" data-ir="relatorios">Ver relatórios</button>
       </div>
     </section>
 
@@ -299,9 +307,18 @@
 
     </section><!-- fim do Lançar -->
 
-    <!-- ===== Histórico: lançamentos com filtros (safra/talhão no topo) ===== -->
-    <section id="aba-historico" class="conteudo-aba" hidden>
-      <h2 class="titulo-tela">Histórico</h2>
+    <!-- ===== Relatórios: lançamentos com filtros + exportação XLSX/PDF ===== -->
+    <section id="aba-relatorios" class="conteudo-aba" hidden>
+      <h2 class="titulo-tela">Relatórios</h2>
+      <div class="cartao">
+        <h2>Exportar</h2>
+        <p>Planilha e relatório dos lançamentos, com os filtros de cultura,
+           safra e talhão selecionados no topo da tela.</p>
+        <div class="acoes-form">
+          <button type="button" class="botao principal" id="botaoExportarXlsx">Exportar planilha (XLSX)</button>
+          <button type="button" class="botao" id="botaoExportarPdf">Exportar PDF</button>
+        </div>
+      </div>
       <div class="cartao">
         <h2>Lançamentos</h2>
         <p class="dica">Use os filtros de safra e talhão no topo da tela.
@@ -313,7 +330,7 @@
     <!-- ===== Aba: Backup ===== -->
     <section id="aba-backup" class="conteudo-aba" hidden>
       <div class="cartao">
-        <h2 class="titulo-tela">Backup e exportação</h2>
+        <h2 class="titulo-tela">Backup</h2>
         <h2>Backup dos dados</h2>
         <p>Baixe um arquivo com todos os registros (talhões, plantios, colheitas e lançamentos financeiros)
            e guarde em local seguro. Para restaurar, suba o arquivo aqui —
@@ -326,15 +343,6 @@
           </label>
         </div>
         <p id="mensagemBackup" class="dica"></p>
-      </div>
-      <div class="cartao">
-        <h2>Exportar relatórios</h2>
-        <p>Planilha e relatório dos lançamentos, com os filtros de cultura,
-           safra e talhão selecionados no topo da tela.</p>
-        <div class="acoes-form">
-          <button type="button" class="botao" id="botaoExportarXlsx">Exportar planilha (XLSX)</button>
-          <button type="button" class="botao" id="botaoExportarPdf">Exportar PDF</button>
-        </div>
       </div>
     </section>
   </main>
