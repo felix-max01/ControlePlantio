@@ -71,28 +71,72 @@
     <span id="unidadeAtual" class="dica"></span>
   </section>
 
-  <!-- ===== Navegação por abas ===== -->
-  <nav class="abas">
-    <button data-aba="painel" class="aba ativa">Painel</button>
-    <button data-aba="talhoes" class="aba">Talhões</button>
-    <button data-aba="plantios" class="aba">Plantios</button>
-    <button data-aba="colheitas" class="aba">Colheitas</button>
-    <button data-aba="financeiro" class="aba">Financeiro</button>
-    <button data-aba="backup" class="aba">Backup</button>
+  <!-- ===== Filtros do financeiro (valem para Início, Histórico e exportações) ===== -->
+  <section class="cartao filtros-gerais">
+    <div class="grade-2">
+      <label>Safra
+        <select id="filtroFinanceiroSafra"><option value="">Todas as safras</option></select>
+      </label>
+      <label>Talhão
+        <select id="filtroFinanceiroTalhao"><option value="">Todos os talhões</option></select>
+      </label>
+    </div>
+  </section>
+
+  <!-- ===== Navegação principal ===== -->
+  <nav class="abas" aria-label="Navegação principal">
+    <button data-aba="inicio" class="aba ativa">🏠 Início</button>
+    <button data-aba="lancar" class="aba">➕ Lançar</button>
+    <button data-aba="historico" class="aba">🧾 Histórico</button>
+    <button data-aba="lavoura" class="aba">🌱 Lavoura</button>
+    <button data-aba="backup" class="aba">💾 Backup</button>
   </nav>
 
   <main>
-    <!-- ===== Aba: Painel (totais e produtividade) ===== -->
-    <section id="aba-painel" class="conteudo-aba">
+    <!-- ===== Tela inicial: Dashboard / Painel geral =====
+         Ao entrar, a pessoa já vê gastos, ganhos, saldo, área plantada,
+         total colhido/produtividade e os gráficos. -->
+    <section id="aba-inicio" class="conteudo-aba">
+      <h2 class="titulo-tela">Painel geral</h2>
+      <p id="avisoFinanceiro" class="dica" hidden></p>
+      <!-- Dinheiro: saldo, ganhos, gastos -->
+      <div class="grade-cartoes" id="cartoesFinanceiro"></div>
+      <!-- Lavoura: talhões, área, colheita, produtividade -->
       <div class="grade-cartoes" id="cartoesResumo"></div>
-      <div class="cartao">
-        <h2>Produtividade por talhão</h2>
-        <div id="produtividadeTalhoes"></div>
+      <div class="grade-graficos">
+        <div class="cartao">
+          <h2>Ganhos × gastos por mês</h2>
+          <div id="graficoMeses"></div>
+        </div>
+        <div class="cartao">
+          <h2>Gastos por fase</h2>
+          <div id="gastosPorFase"></div>
+        </div>
+        <div class="cartao">
+          <h2>Maiores gastos por categoria</h2>
+          <div id="gastosPorCategoria"></div>
+        </div>
+        <div class="cartao">
+          <h2>Produtividade por talhão</h2>
+          <div id="produtividadeTalhoes"></div>
+        </div>
+      </div>
+      <div class="acoes-form atalhos">
+        <button type="button" class="botao principal" data-ir="lancar">➕ Novo lançamento</button>
+        <button type="button" class="botao" data-ir="historico">Ver histórico</button>
       </div>
     </section>
 
-    <!-- ===== Aba: Talhões ===== -->
-    <section id="aba-talhoes" class="conteudo-aba" hidden>
+    <!-- ===== Lavoura: talhões, plantios e colheitas (sub-abas) ===== -->
+    <section id="aba-lavoura" class="conteudo-aba" hidden>
+      <h2 class="titulo-tela">Lavoura</h2>
+      <nav class="subabas" aria-label="Lavoura">
+        <button data-subaba="talhoes" class="subaba ativa">Talhões</button>
+        <button data-subaba="plantios" class="subaba">Plantios</button>
+        <button data-subaba="colheitas" class="subaba">Colheitas</button>
+      </nav>
+    <!-- ===== Sub-aba: Talhões ===== -->
+    <section id="subaba-talhoes" class="conteudo-subaba">
       <div class="cartao">
         <h2 id="tituloFormTalhao">Novo talhão</h2>
         <form id="formTalhao">
@@ -119,7 +163,7 @@
     </section>
 
     <!-- ===== Aba: Plantios ===== -->
-    <section id="aba-plantios" class="conteudo-aba" hidden>
+    <section id="subaba-plantios" class="conteudo-subaba" hidden>
       <div class="cartao">
         <h2 id="tituloFormPlantio">Novo plantio</h2>
         <form id="formPlantio">
@@ -163,7 +207,7 @@
     </section>
 
     <!-- ===== Aba: Colheitas ===== -->
-    <section id="aba-colheitas" class="conteudo-aba" hidden>
+    <section id="subaba-colheitas" class="conteudo-subaba" hidden>
       <div class="cartao">
         <h2 id="tituloFormColheita">Nova colheita</h2>
         <form id="formColheita">
@@ -199,33 +243,11 @@
       </div>
     </section>
 
-    <!-- ===== Aba: Financeiro (gastos e ganhos da lavoura) ===== -->
-    <section id="aba-financeiro" class="conteudo-aba" hidden>
-      <!-- Filtros do painel financeiro e do histórico -->
-      <div class="cartao">
-        <div class="grade-2">
-          <label>Safra
-            <select id="filtroFinanceiroSafra"><option value="">Todas as safras</option></select>
-          </label>
-          <label>Talhão
-            <select id="filtroFinanceiroTalhao"><option value="">Todos os talhões</option></select>
-          </label>
-        </div>
-        <p id="avisoFinanceiro" class="dica" hidden></p>
-      </div>
+    </section><!-- fim da Lavoura -->
 
-      <!-- Resumo: saldo, ganhos e gastos -->
-      <div class="grade-cartoes" id="cartoesFinanceiro"></div>
-
-      <div class="cartao">
-        <h2>Gastos por fase</h2>
-        <div id="gastosPorFase"></div>
-      </div>
-      <div class="cartao">
-        <h2>Maiores gastos por categoria</h2>
-        <div id="gastosPorCategoria"></div>
-      </div>
-
+    <!-- ===== Lançar: despesa e ganho ===== -->
+    <section id="aba-lancar" class="conteudo-aba" hidden>
+      <h2 class="titulo-tela">Lançar gasto ou ganho</h2>
       <!-- Formulário de lançamento (gasto ou ganho) -->
       <div class="cartao">
         <h2 id="tituloFormLancamento">Novo lançamento</h2>
@@ -275,22 +297,23 @@
         </form>
       </div>
 
-      <!-- Histórico de lançamentos (respeita os filtros acima) -->
+    </section><!-- fim do Lançar -->
+
+    <!-- ===== Histórico: lançamentos com filtros (safra/talhão no topo) ===== -->
+    <section id="aba-historico" class="conteudo-aba" hidden>
+      <h2 class="titulo-tela">Histórico</h2>
       <div class="cartao">
-        <h2>Histórico de lançamentos</h2>
+        <h2>Lançamentos</h2>
+        <p class="dica">Use os filtros de safra e talhão no topo da tela.
+           Plantios e colheitas ficam na aba Lavoura.</p>
         <div id="listaLancamentos"></div>
-        <div class="acoes-form">
-          <button type="button" class="botao" id="botaoExportarXlsx">Exportar planilha (XLSX)</button>
-          <button type="button" class="botao" id="botaoExportarPdf">Exportar PDF</button>
-        </div>
-        <p class="dica">A planilha e o PDF saem com os lançamentos do filtro atual
-           (cultura, safra e talhão selecionados).</p>
       </div>
     </section>
 
     <!-- ===== Aba: Backup ===== -->
     <section id="aba-backup" class="conteudo-aba" hidden>
       <div class="cartao">
+        <h2 class="titulo-tela">Backup e exportação</h2>
         <h2>Backup dos dados</h2>
         <p>Baixe um arquivo com todos os registros (talhões, plantios, colheitas e lançamentos financeiros)
            e guarde em local seguro. Para restaurar, suba o arquivo aqui —
@@ -303,6 +326,15 @@
           </label>
         </div>
         <p id="mensagemBackup" class="dica"></p>
+      </div>
+      <div class="cartao">
+        <h2>Exportar relatórios</h2>
+        <p>Planilha e relatório dos lançamentos, com os filtros de cultura,
+           safra e talhão selecionados no topo da tela.</p>
+        <div class="acoes-form">
+          <button type="button" class="botao" id="botaoExportarXlsx">Exportar planilha (XLSX)</button>
+          <button type="button" class="botao" id="botaoExportarPdf">Exportar PDF</button>
+        </div>
       </div>
     </section>
   </main>

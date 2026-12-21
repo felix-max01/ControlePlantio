@@ -192,3 +192,28 @@ th { color: #2e5b27; }
 
 /* Logo FO nos créditos (rodapé) */
 .logo-fo-rodape{height:56px;border-radius:10px;margin-bottom:6px}
+
+/* ===== Organização das telas (dashboard, lançar, histórico, lavoura, backup) ===== */
+.titulo-tela { color: #2e5b27; font-size: 1.25rem; margin: 20px 0 4px; }
+.filtros-gerais { padding: 12px 16px 4px; }
+.grade-graficos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 0 16px;
+}
+.grafico-meses { width: 100%; height: auto; display: block; }
+.legenda-grafico { display: flex; gap: 8px; align-items: center; margin: 4px 0 0; }
+.legenda-grafico .amostra {
+  display: inline-block; width: 12px; height: 12px; border-radius: 3px;
+}
+.legenda-grafico .amostra.ganho { background: #2b7a47; }
+.legenda-grafico .amostra.gasto { background: #a8283b; margin-left: 10px; }
+.atalhos { margin: 8px 0 20px; }
+
+/* Sub-abas da Lavoura */
+.subabas { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
+.subaba {
+  border: 1px solid #c9d8bc; background: #eaf2e2; border-radius: 999px;
+  padding: 7px 14px; cursor: pointer; font-size: 0.92rem;
+}
+.subaba.ativa { background: #2e5b27; color: #fff; border-color: #2e5b27; }

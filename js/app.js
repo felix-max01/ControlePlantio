@@ -161,15 +161,35 @@ function textoExtras(extras) {
 
 /* ================= Abas ================= */
 
+// Troca para uma tela principal (inicio, lancar, historico, lavoura, backup).
+function irParaAba(nome) {
+  document.querySelectorAll(".aba").forEach((b) =>
+    b.classList.toggle("ativa", b.dataset.aba === nome));
+  document.querySelectorAll(".conteudo-aba").forEach((secao) => {
+    secao.hidden = secao.id !== `aba-${nome}`;
+  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// Troca a sub-aba da Lavoura (talhoes, plantios, colheitas).
+function irParaSubaba(nome) {
+  document.querySelectorAll(".subaba").forEach((b) =>
+    b.classList.toggle("ativa", b.dataset.subaba === nome));
+  document.querySelectorAll(".conteudo-subaba").forEach((secao) => {
+    secao.hidden = secao.id !== `subaba-${nome}`;
+  });
+}
+
 function montarAbas() {
   document.querySelectorAll(".aba").forEach((botao) => {
-    botao.addEventListener("click", () => {
-      document.querySelectorAll(".aba").forEach((b) => b.classList.remove("ativa"));
-      botao.classList.add("ativa");
-      document.querySelectorAll(".conteudo-aba").forEach((secao) => {
-        secao.hidden = secao.id !== `aba-${botao.dataset.aba}`;
-      });
-    });
+    botao.addEventListener("click", () => irParaAba(botao.dataset.aba));
+  });
+  document.querySelectorAll(".subaba").forEach((botao) => {
+    botao.addEventListener("click", () => irParaSubaba(botao.dataset.subaba));
+  });
+  // Atalhos do painel geral (ex.: "Novo lançamento", "Ver histórico").
+  document.querySelectorAll("[data-ir]").forEach((botao) => {
+    botao.addEventListener("click", () => irParaAba(botao.dataset.ir));
   });
 }
 
@@ -608,6 +628,7 @@ function renderizarFinanceiro() {
     porCategoria[chave] = (porCategoria[chave] || 0) + Number(l.valor || 0);
   }
   $("gastosPorFase").innerHTML = barrasFinanceiras(porFase, 10);
+  renderizarGraficoMeses(itens);
   $("gastosPorCategoria").innerHTML = barrasFinanceiras(porCategoria, 6);
 
   // Histórico com editar/excluir.
@@ -628,6 +649,48 @@ function renderizarFinanceiro() {
            </td></tr>`).join("")}
        </table></div>`
     : `<p class="vazio">Nenhum lançamento de ${nomeCulturaAtual()} neste filtro.</p>`;
+}
+
+// Gráfico leve em SVG: ganhos (verde) x gastos (vermelho) por mês,
+// últimos 6 meses com lançamento, a partir do filtro atual.
+function renderizarGraficoMeses(itens) {
+  const porMes = {};
+  for (const l of itens) {
+    const mes = (l.data || "").slice(0, 7);
+    if (!mes) continue;
+    porMes[mes] = porMes[mes] || { ganho: 0, gasto: 0 };
+    porMes[mes][l.tipo === "ganho" ? "ganho" : "gasto"] += Number(l.valor || 0);
+  }
+  const meses = Object.keys(porMes).sort().slice(-6);
+  if (!meses.length) {
+    $("graficoMeses").innerHTML = `<p class="vazio">Nenhum lançamento neste filtro.</p>`;
+    return;
+  }
+  const maior = Math.max(...meses.flatMap((m) => [porMes[m].ganho, porMes[m].gasto]), 1);
+  const largura = 100 / meses.length;
+  const nomesMes = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+  const barras = meses.map((mes, i) => {
+    const x = i * largura;
+    const hGanho = (porMes[mes].ganho / maior) * 70;
+    const hGasto = (porMes[mes].gasto / maior) * 70;
+    const rotulo = `${nomesMes[Number(mes.slice(5, 7)) - 1]}/${mes.slice(2, 4)}`;
+    return `
+      <rect x="${x + largura * 0.18}" y="${78 - hGanho}" width="${largura * 0.28}"
+            height="${hGanho}" rx="1.5" fill="#2b7a47">
+        <title>${rotulo} · ganhos ${moeda(porMes[mes].ganho)}</title></rect>
+      <rect x="${x + largura * 0.52}" y="${78 - hGasto}" width="${largura * 0.28}"
+            height="${hGasto}" rx="1.5" fill="#a8283b">
+        <title>${rotulo} · gastos ${moeda(porMes[mes].gasto)}</title></rect>
+      <text x="${x + largura / 2}" y="88" text-anchor="middle"
+            font-size="5.5" fill="#5a6b52">${rotulo}</text>`;
+  }).join("");
+  $("graficoMeses").innerHTML = `
+    <svg viewBox="0 0 100 92" class="grafico-meses" role="img"
+         aria-label="Gráfico de ganhos e gastos por mês">${barras}</svg>
+    <p class="dica legenda-grafico">
+      <span class="amostra ganho"></span> Ganhos
+      <span class="amostra gasto"></span> Gastos
+    </p>`;
 }
 
 async function salvarLancamento(evento) {
@@ -657,6 +720,7 @@ async function salvarLancamento(evento) {
   }
   limparFormLancamento();
   await carregarDados();
+  irParaAba("historico"); // mostra o lançamento recém-salvo na lista
 }
 
 function editarLancamento(id) {
@@ -684,7 +748,7 @@ function editarLancamento(id) {
   $("lancamentoTalhao").value = l.talhaoId || "";
   $("tituloFormLancamento").textContent = "Editar lançamento";
   $("cancelarLancamento").hidden = false;
-  $("formLancamento").scrollIntoView({ behavior: "smooth", block: "start" });
+  irParaAba("lancar"); // edição acontece na tela de lançamento
 }
 
 async function excluirLancamento(id) {

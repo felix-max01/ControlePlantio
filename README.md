@@ -15,16 +15,19 @@ uma. Criado por **Félix Oliveira**.
 - **Talhões**: cadastro com nome e área em hectares.
 - **Plantios e colheitas**: registro com data, talhão, área/quantidade,
   edição e exclusão com confirmação.
-- **Painel**: área plantada, total colhido e produtividade por hectare,
-  no geral e por talhão.
-- **Financeiro**: lançamentos de gasto/ganho por fase (Preparo da terra,
-  Plantio, Adubação, Defesa/Tratos, Mão de obra, Colheita, Pós-colheita e
-  Receita) e categoria dependente da fase, com descrição, valor em R$,
-  sacas de 60 kg (nas culturas em sacas), data, safra e talhão. Painel
-  financeiro com saldo, ganhos, gastos, gastos por fase e maiores gastos
-  por categoria, com filtro por safra e talhão, histórico com
-  editar/excluir e exportação em **planilha XLSX** (com aba de resumo) e
-  em **PDF**.
+- **Início (dashboard)**: ao entrar, saldo, ganhos e gastos, área
+  plantada, total colhido e produtividade por hectare, com gráficos de
+  ganhos × gastos por mês, gastos por fase, maiores gastos por categoria
+  e produtividade por talhão.
+- **Lançar**: tela própria para lançar gasto/ganho por fase (Preparo da
+  terra, Plantio, Adubação, Defesa/Tratos, Mão de obra, Colheita,
+  Pós-colheita e Receita) e categoria dependente da fase, com descrição,
+  valor em R$, sacas de 60 kg (nas culturas em sacas), data, safra e talhão.
+- **Histórico**: lista de lançamentos com editar/excluir; filtros de
+  safra e talhão no topo valem para Início, Histórico e exportações.
+- **Lavoura**: talhões, plantios e colheitas em sub-abas.
+- **Backup**: fazer/subir backup e exportar em **planilha XLSX**
+  (com aba de resumo) e em **PDF**.
 - **Login multiusuário** (modo banco): cada pessoa cria sua conta com
   e-mail e senha na própria tela do sistema e só vê/edita os próprios
   dados — dá para entregar o mesmo link para várias pessoas, cada uma
