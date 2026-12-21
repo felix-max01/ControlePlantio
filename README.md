@@ -28,9 +28,12 @@ controle-plantio/
 ├── css/
 │   └── style.css     → estilos e responsividade
 ├── js/
+│   ├── config.js     → configuração do banco (URL e chave do Supabase)
 │   ├── culturas.js   → configuração das culturas (unidades, variedades, campos)
-│   ├── api.js        → camada de acesso a dados (ver "Banco de dados" abaixo)
+│   ├── api.js        → camada de acesso a dados (Supabase ou local temporário)
 │   └── app.js        → lógica da interface (abas, formulários, painel, backup)
+├── supabase/
+│   └── schema.sql    → script que cria as tabelas no banco (rodar uma vez)
 └── README.md         → este arquivo
 ```
 
@@ -49,34 +52,70 @@ Não precisa instalar nada. Duas opções:
 
    e acesse <http://localhost:8000> no navegador.
 
-Para publicar no GitHub Pages, basta subir esta pasta para um repositório e
-ativar o Pages na branch principal — o `index.html` na raiz é a página inicial.
+## Banco de dados no Supabase (passo a passo)
 
-## Banco de dados (próximos passos)
+O banco fica numa conta **da pessoa que vai usar o sistema** — quem entrega
+o site não precisa criar conta nenhuma. O plano gratuito do Supabase é
+suficiente para este sistema.
 
-Hoje os dados ficam num **adaptador local temporário** dentro de `js/api.js`
-(localStorage do navegador), apenas para o sistema funcionar enquanto o banco
-não é configurado. **Não é a solução definitiva.**
+Enquanto o banco não é configurado, o sistema funciona em **modo local
+temporário** (dados só naquele navegador, via localStorage). Ao preencher
+o `js/config.js`, ele passa a gravar no banco automaticamente, sem mudar
+mais nada no código.
 
-A interface de funções já está pronta e assíncrona
-(`listarTalhoes`, `criarPlantio`, `editarColheita`, `exportarBackup` etc.),
-então a troca pelo banco não exige mexer no restante do sistema.
+### 1. Criar a conta e o projeto
 
-Plano para conectar a um banco em servidor gratuito:
+1. Acesse <https://supabase.com> e clique em **Start your project**.
+2. Crie a conta gratuita (dá para entrar com GitHub ou e-mail).
+3. Clique em **New project**, escolha um nome (ex.: `controle-plantio`),
+   crie uma senha forte para o banco (guarde essa senha) e escolha a
+   região mais próxima (ex.: South America — São Paulo).
+4. Aguarde o projeto ficar pronto (leva alguns minutos).
 
-1. Criar conta num serviço gratuito com banco de dados, como **Supabase**
-   (Postgres) ou **Firebase** (Firestore).
-2. Criar as tabelas/coleções `talhoes`, `plantios` e `colheitas` com os
-   campos descritos no topo de `js/api.js`.
-3. Reescrever o corpo das funções de `js/api.js` usando `fetch()` (ou o SDK
-   do serviço) no lugar do adaptador local — mantendo os mesmos nomes e
-   formatos de retorno.
-4. Configurar as chaves de acesso do serviço (nunca subir chaves secretas
-   para o GitHub; usar apenas a chave pública com regras de acesso).
-5. Testar cadastro, edição, exclusão e o backup de ponta a ponta.
+### 2. Criar as tabelas
 
-O backup em JSON continua funcionando do mesmo jeito, como cópia de
-segurança dos dados do banco.
+1. No menu lateral do projeto, abra **SQL Editor** e clique em **New query**.
+2. Abra o arquivo `supabase/schema.sql` deste projeto, copie **todo** o
+   conteúdo, cole no editor e clique em **Run**.
+3. Deve aparecer uma mensagem de sucesso. Isso cria as tabelas `talhoes`,
+   `plantios` e `colheitas`, já com a segurança (RLS) configurada para
+   uso pessoal, sem tela de login.
+
+### 3. Ligar o site ao banco
+
+1. No Supabase, abra **Project Settings** (engrenagem) > **API**.
+2. Copie a **Project URL** e a chave **anon public**.
+3. Abra o arquivo `js/config.js` e preencha:
+
+   ```js
+   const SUPABASE_URL = "https://SEU-PROJETO.supabase.co";
+   const SUPABASE_ANON_KEY = "cole-a-chave-anon-aqui";
+   ```
+
+4. Salve. A chave `anon` é pública por design e pode ficar no site e no
+   GitHub. **Nunca** coloque a chave `service_role` no site: ela é secreta.
+
+> Atenção: como não há tela de login, quem tiver o link do site consegue
+> ver e alterar os dados. Não divulgue o link publicamente se os dados
+> forem sensíveis. O `supabase/schema.sql` explica, em comentários, como
+> restringir o acesso com login depois, se um dia precisar.
+
+### 4. Publicar no GitHub Pages
+
+1. Suba esta pasta para um repositório no GitHub (com o `js/config.js`
+   já preenchido).
+2. No repositório, abra **Settings > Pages**.
+3. Em **Build and deployment**, escolha **Deploy from a branch**,
+   selecione a branch principal (`main`) e a pasta **/ (root)** e salve.
+4. Em alguns minutos o site fica no ar em
+   `https://SEU-USUARIO.github.io/NOME-DO-REPOSITORIO/`.
+
+### 5. Testar
+
+Abra o link publicado, cadastre um talhão, um plantio e uma colheita,
+depois baixe o backup na aba **Backup**. Se os registros continuarem lá
+ao fechar e reabrir a página (inclusive em outro aparelho), o banco está
+funcionando. O backup em JSON continua servindo como cópia de segurança.
 
 ## Créditos
 
