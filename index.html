@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Controle de Plantio e Colheita</title>
+  <!-- Folha de estilos principal -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ===== Cabeçalho ===== -->
+  <header class="topo">
+    <h1>🌾 Controle de Plantio e Colheita</h1>
+    <p class="subtitulo">Escolha a cultura e registre talhões, plantios e colheitas.</p>
+  </header>
+
+  <!-- ===== Seletor de cultura =====
+       Ao trocar a cultura, os formulários e unidades se adaptam (ver js/culturas.js). -->
+  <section class="cartao seletor-cultura">
+    <label for="culturaAtual"><strong>Cultura atual</strong></label>
+    <select id="culturaAtual"></select>
+    <!-- Campo que só aparece quando a cultura é "Outra" -->
+    <input id="culturaPersonalizada" type="text" placeholder="Nome da cultura" hidden>
+    <span id="unidadeAtual" class="dica"></span>
+  </section>
+
+  <!-- ===== Navegação por abas ===== -->
+  <nav class="abas">
+    <button data-aba="painel" class="aba ativa">Painel</button>
+    <button data-aba="talhoes" class="aba">Talhões</button>
+    <button data-aba="plantios" class="aba">Plantios</button>
+    <button data-aba="colheitas" class="aba">Colheitas</button>
+    <button data-aba="backup" class="aba">Backup</button>
+  </nav>
+
+  <main>
+    <!-- ===== Aba: Painel (totais e produtividade) ===== -->
+    <section id="aba-painel" class="conteudo-aba">
+      <div class="grade-cartoes" id="cartoesResumo"></div>
+      <div class="cartao">
+        <h2>Produtividade por talhão</h2>
+        <div id="produtividadeTalhoes"></div>
+      </div>
+    </section>
+
+    <!-- ===== Aba: Talhões ===== -->
+    <section id="aba-talhoes" class="conteudo-aba" hidden>
+      <div class="cartao">
+        <h2 id="tituloFormTalhao">Novo talhão</h2>
+        <form id="formTalhao">
+          <input type="hidden" id="talhaoId">
+          <label>Nome do talhão
+            <input id="talhaoNome" required placeholder="Ex.: Talhão do fundo">
+          </label>
+          <label>Área (hectares)
+            <input id="talhaoArea" type="number" step="0.01" min="0" required placeholder="Ex.: 3,5">
+          </label>
+          <label>Observações
+            <textarea id="talhaoObs" rows="2"></textarea>
+          </label>
+          <div class="acoes-form">
+            <button type="submit" class="botao principal">Salvar talhão</button>
+            <button type="button" class="botao" id="cancelarTalhao" hidden>Cancelar edição</button>
+          </div>
+        </form>
+      </div>
+      <div class="cartao">
+        <h2>Talhões cadastrados</h2>
+        <div id="listaTalhoes"></div>
+      </div>
+    </section>
+
+    <!-- ===== Aba: Plantios ===== -->
+    <section id="aba-plantios" class="conteudo-aba" hidden>
+      <div class="cartao">
+        <h2 id="tituloFormPlantio">Novo plantio</h2>
+        <form id="formPlantio">
+          <input type="hidden" id="plantioId">
+          <label>Talhão
+            <select id="plantioTalhao" required></select>
+          </label>
+          <label>Variedade
+            <select id="plantioVariedade"></select>
+            <input id="plantioVariedadeOutra" type="text" placeholder="Nome da variedade" hidden>
+          </label>
+          <label>Data do plantio
+            <input id="plantioData" type="date" required>
+          </label>
+          <label>Área plantada (hectares)
+            <input id="plantioArea" type="number" step="0.01" min="0" required>
+          </label>
+          <label>Quantidade plantada (mudas/sementes)
+            <input id="plantioQuantidade" type="number" step="0.01" min="0" placeholder="Opcional">
+          </label>
+          <!-- Campos extras que mudam conforme a cultura (preenchidos pelo JS) -->
+          <div id="plantioCamposExtras"></div>
+          <label>Observações
+            <textarea id="plantioObs" rows="2"></textarea>
+          </label>
+          <div class="acoes-form">
+            <button type="submit" class="botao principal">Salvar plantio</button>
+            <button type="button" class="botao" id="cancelarPlantio" hidden>Cancelar edição</button>
+          </div>
+        </form>
+      </div>
+      <div class="cartao">
+        <div class="cabecalho-lista">
+          <h2>Plantios</h2>
+          <label class="filtro">Filtrar por talhão
+            <select id="filtroPlantioTalhao"><option value="">Todos</option></select>
+          </label>
+        </div>
+        <div id="listaPlantios"></div>
+      </div>
+    </section>
+
+    <!-- ===== Aba: Colheitas ===== -->
+    <section id="aba-colheitas" class="conteudo-aba" hidden>
+      <div class="cartao">
+        <h2 id="tituloFormColheita">Nova colheita</h2>
+        <form id="formColheita">
+          <input type="hidden" id="colheitaId">
+          <label>Talhão
+            <select id="colheitaTalhao" required></select>
+          </label>
+          <label>Data da colheita
+            <input id="colheitaData" type="date" required>
+          </label>
+          <label><span id="rotuloQuantidadeColheita">Quantidade colhida</span>
+            <input id="colheitaQuantidade" type="number" step="0.01" min="0" required>
+          </label>
+          <!-- Campos extras da cultura (umidade, ATR etc.) -->
+          <div id="colheitaCamposExtras"></div>
+          <label>Observações
+            <textarea id="colheitaObs" rows="2"></textarea>
+          </label>
+          <div class="acoes-form">
+            <button type="submit" class="botao principal">Salvar colheita</button>
+            <button type="button" class="botao" id="cancelarColheita" hidden>Cancelar edição</button>
+          </div>
+        </form>
+      </div>
+      <div class="cartao">
+        <div class="cabecalho-lista">
+          <h2>Colheitas</h2>
+          <label class="filtro">Filtrar por talhão
+            <select id="filtroColheitaTalhao"><option value="">Todos</option></select>
+          </label>
+        </div>
+        <div id="listaColheitas"></div>
+      </div>
+    </section>
+
+    <!-- ===== Aba: Backup ===== -->
+    <section id="aba-backup" class="conteudo-aba" hidden>
+      <div class="cartao">
+        <h2>Backup dos dados</h2>
+        <p>Baixe um arquivo com todos os registros (talhões, plantios e colheitas)
+           e guarde em local seguro. Para restaurar, suba o arquivo aqui —
+           os dados atuais serão substituídos após a sua confirmação.</p>
+        <div class="acoes-form">
+          <button id="botaoBaixarBackup" class="botao principal">⬇ Fazer backup (baixar)</button>
+          <label class="botao arquivo">
+            ⬆ Subir backup (restaurar)
+            <input id="arquivoBackup" type="file" accept=".json,application/json" hidden>
+          </label>
+        </div>
+        <p id="mensagemBackup" class="dica"></p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== Rodapé ===== -->
+  <footer class="rodape">
+    <p>Controle de Plantio e Colheita — feito por <strong>Félix &amp; Sexta-feira</strong></p>
+  </footer>
+
+  <!-- Scripts: ordem importa (culturas -> api -> app) -->
+  <script src="js/culturas.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

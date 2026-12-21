@@ -1,0 +1,130 @@
+/*
+ * style.css — Estilos do Controle de Plantio e Colheita
+ * Layout simples, responsivo (celular e computador) e fácil de ler no campo.
+ */
+
+/* ===== Base ===== */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: #f3f6f0;
+  color: #24301f;
+}
+
+main, .topo, .seletor-cultura, .abas, .rodape {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+/* ===== Cabeçalho ===== */
+.topo { padding-top: 24px; }
+.topo h1 { margin: 0; font-size: 1.6rem; color: #2e5b27; }
+.subtitulo { margin: 4px 0 16px; color: #5a6b52; }
+
+/* ===== Cartões ===== */
+.cartao {
+  background: #fff;
+  border: 1px solid #dde6d5;
+  border-radius: 12px;
+  padding: 16px;
+  margin: 16px 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+.cartao h2 { margin-top: 0; font-size: 1.1rem; color: #2e5b27; }
+
+/* ===== Seletor de cultura ===== */
+.seletor-cultura {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  background: #eaf2e2;
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+.seletor-cultura select, .seletor-cultura input { flex: 1; min-width: 180px; }
+.dica { color: #5a6b52; font-size: 0.9rem; }
+
+/* ===== Abas ===== */
+.abas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.aba {
+  border: 1px solid #c9d8bc;
+  background: #fff;
+  border-radius: 999px;
+  padding: 8px 16px;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+.aba.ativa { background: #2e5b27; color: #fff; border-color: #2e5b27; }
+
+/* ===== Formulários ===== */
+form label { display: block; margin-bottom: 12px; font-weight: 600; font-size: 0.92rem; }
+input, select, textarea {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 10px;
+  border: 1px solid #c9d8bc;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: normal;
+  background: #fff;
+}
+.acoes-form { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+
+/* ===== Botões ===== */
+.botao {
+  border: 1px solid #c9d8bc;
+  background: #fff;
+  border-radius: 8px;
+  padding: 10px 16px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  display: inline-block;
+  text-align: center;
+}
+.botao.principal { background: #2e5b27; color: #fff; border-color: #2e5b27; }
+.botao.perigo { color: #a33; border-color: #e0b4b4; }
+.botao.pequeno { padding: 6px 10px; font-size: 0.85rem; }
+
+/* ===== Painel (cartões de resumo) ===== */
+.grade-cartoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+.resumo {
+  background: #fff;
+  border: 1px solid #dde6d5;
+  border-radius: 12px;
+  padding: 16px;
+  text-align: center;
+}
+.resumo .valor { font-size: 1.6rem; font-weight: 700; color: #2e5b27; }
+.resumo .rotulo { color: #5a6b52; font-size: 0.9rem; }
+
+/* ===== Listas e tabelas ===== */
+.cabecalho-lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+  justify-content: space-between;
+}
+.filtro { font-size: 0.9rem; font-weight: 600; }
+.filtro select { min-width: 180px; }
+
+table { width: 100%; border-collapse: collapse; font-size: 0.94rem; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e6eee0; }
+th { color: #2e5b27; }
+.vazio { color: #5a6b52; font-style: italic; }
+
+/* Em telas pequenas, a tabela rola na horizontal em vez de quebrar */
+.rolagem { overflow-x: auto; }
+
+/* ===== Rodapé ===== */
+.rodape { text-align: center; color: #5a6b52; padding: 24px 16px 32px; font-size: 0.9rem; }
