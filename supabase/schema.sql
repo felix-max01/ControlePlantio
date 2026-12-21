@@ -150,4 +150,10 @@ create policy "uso pessoal - acesso total" on public.colheitas
   for all to anon, authenticated
   using (true) with check (true);
 
+-- Permissões de acesso às tabelas para as chaves do site (anon/authenticated).
+-- Sem estes GRANTs, o Supabase bloqueia a consulta mesmo com a política acima.
+grant select, insert, update, delete on public.talhoes   to anon, authenticated;
+grant select, insert, update, delete on public.plantios  to anon, authenticated;
+grant select, insert, update, delete on public.colheitas to anon, authenticated;
+
 -- Pronto! Agora copie a URL e a chave anon do projeto para js/config.js.

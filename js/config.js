@@ -22,5 +22,5 @@
  */
 
 // Preencha com os dados do projeto da pessoa:
-const SUPABASE_URL = "";
-const SUPABASE_ANON_KEY = "";
+const SUPABASE_URL = "https://pxniwngrxcrrgjxepyrf.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_BhAxhXWzOOvCYxQVVSE60w_c21g2pcp";
