@@ -18,6 +18,8 @@
 --                  observacoes, criadoEm }
 --   colheitas -> { id, cultura, culturaNome, talhaoId, plantioId, data,
 --                  quantidade, unidade, extras, observacoes, criadoEm }
+--   lancamentos -> { id, cultura, culturaNome, tipo, fase, categoria,
+--                  descricao, valor, sacas, data, safra, talhaoId, criadoEm }
 -- No banco os nomes usam snake_case (area_ha); o js/api.js faz a tradução
 -- para camelCase (areaHa) automaticamente. Os ids são texto para o backup
 -- em JSON continuar restaurável mesmo vindo da versão local do sistema.
@@ -98,6 +100,39 @@ create index if not exists colheitas_talhao_idx  on public.colheitas (talhao_id)
 create index if not exists colheitas_data_idx    on public.colheitas (data);
 
 
+-- ----------------------------------------------------------------------------
+-- Tabela: lancamentos
+-- Lançamentos financeiros da lavoura: gastos e ganhos por fase/categoria
+-- (ex.: fase 'Preparo da terra', categoria 'Calagem'; fase 'Receita',
+-- categoria 'Venda de café'). "sacas" guarda a quantidade vendida nas
+-- culturas medidas em sacas de 60 kg (opcional). "safra" é texto livre
+-- (ex.: '2026/27'). Se o talhão for excluído, o lançamento continua
+-- registrado como geral (talhao_id vira null).
+-- ----------------------------------------------------------------------------
+create table if not exists public.lancamentos (
+  id           text primary key default gen_random_uuid()::text,
+  cultura      text not null,              -- ex.: 'cafe', 'milho', 'outra'
+  cultura_nome text not null default '',   -- nome exibido (ex.: 'Café')
+  tipo         text not null check (tipo in ('gasto', 'ganho')),
+  fase         text not null,              -- ex.: 'Preparo da terra', 'Receita'
+  categoria    text not null,              -- ex.: 'Calagem', 'Venda de café'
+  descricao    text not null default '',   -- ex.: '2 t de calcário'
+  valor        numeric not null check (valor > 0),
+  sacas        numeric check (sacas is null or sacas >= 0),
+  data         date not null,              -- data do lançamento
+  safra        text not null default '',   -- ex.: '2026/27'
+  talhao_id    text references public.talhoes (id) on delete set null,
+  criado_em    timestamptz not null default now()
+);
+
+comment on table public.lancamentos is 'Lançamentos financeiros (gastos e ganhos) por cultura, fase e categoria';
+
+create index if not exists lancamentos_cultura_idx on public.lancamentos (cultura);
+create index if not exists lancamentos_talhao_idx  on public.lancamentos (talhao_id);
+create index if not exists lancamentos_data_idx    on public.lancamentos (data);
+create index if not exists lancamentos_safra_idx   on public.lancamentos (safra);
+
+
 -- ============================================================================
 -- SEGURANÇA (RLS — Row Level Security)
 -- ----------------------------------------------------------------------------
@@ -125,13 +160,14 @@ create index if not exists colheitas_data_idx    on public.colheitas (data);
 --          using (auth.uid() = dono_id) with check (auth.uid() = dono_id);
 --        create policy "dono exclui os proprios" on public.talhoes
 --          for delete to authenticated using (auth.uid() = dono_id);
---      (repita para plantios e colheitas e apague as políticas "uso pessoal")
+--      (repita para plantios, colheitas e lancamentos e apague as políticas "uso pessoal")
 --   4. No site, faça o login com supabase.auth antes de usar o sistema.
 -- ============================================================================
 
-alter table public.talhoes   enable row level security;
-alter table public.plantios  enable row level security;
-alter table public.colheitas enable row level security;
+alter table public.talhoes     enable row level security;
+alter table public.plantios    enable row level security;
+alter table public.colheitas   enable row level security;
+alter table public.lancamentos enable row level security;
 
 -- Políticas simples de uso pessoal (leitura e gravação com a chave anon).
 -- O "drop policy if exists" antes de cada uma permite rodar o script de novo.
@@ -150,10 +186,16 @@ create policy "uso pessoal - acesso total" on public.colheitas
   for all to anon, authenticated
   using (true) with check (true);
 
+drop policy if exists "uso pessoal - acesso total" on public.lancamentos;
+create policy "uso pessoal - acesso total" on public.lancamentos
+  for all to anon, authenticated
+  using (true) with check (true);
+
 -- Permissões de acesso às tabelas para as chaves do site (anon/authenticated).
 -- Sem estes GRANTs, o Supabase bloqueia a consulta mesmo com a política acima.
-grant select, insert, update, delete on public.talhoes   to anon, authenticated;
-grant select, insert, update, delete on public.plantios  to anon, authenticated;
-grant select, insert, update, delete on public.colheitas to anon, authenticated;
+grant select, insert, update, delete on public.talhoes     to anon, authenticated;
+grant select, insert, update, delete on public.plantios    to anon, authenticated;
+grant select, insert, update, delete on public.colheitas   to anon, authenticated;
+grant select, insert, update, delete on public.lancamentos to anon, authenticated;
 
 -- Pronto! Agora copie a URL e a chave anon do projeto para js/config.js.

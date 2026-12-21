@@ -20,6 +20,9 @@
  *                observacoes, criadoEm }
  *  - colheitas:{ id, cultura, culturaNome, talhaoId, plantioId, data,
  *                quantidade, unidade, extras, observacoes, criadoEm }
+ *  - lancamentos:{ id, cultura, culturaNome, tipo ('gasto'|'ganho'), fase,
+ *                categoria, descricao, valor, sacas, data, safra,
+ *                talhaoId (null = geral), criadoEm }
  * No banco os nomes são snake_case (area_ha, talhao_id...); as funções
  * paraBanco()/doBanco() abaixo fazem a tradução nos dois sentidos.
  */
@@ -67,6 +70,13 @@ const Api = (() => {
       talhaoId: "talhao_id", plantioId: "plantio_id", data: "data",
       quantidade: "quantidade", unidade: "unidade", extras: "extras",
       observacoes: "observacoes", criadoEm: "criado_em"
+    },
+    lancamentos: {
+      id: "id", cultura: "cultura", culturaNome: "cultura_nome",
+      tipo: "tipo", fase: "fase", categoria: "categoria",
+      descricao: "descricao", valor: "valor", sacas: "sacas",
+      data: "data", safra: "safra", talhaoId: "talhao_id",
+      criadoEm: "criado_em"
     }
   };
 
@@ -92,7 +102,7 @@ const Api = (() => {
       if (linha[campoBanco] !== undefined) item[campoTela] = linha[campoBanco];
     }
     // Números podem voltar como texto do Postgres; normaliza os principais.
-    for (const campo of ["areaHa", "quantidadePlantada", "quantidade"]) {
+    for (const campo of ["areaHa", "quantidadePlantada", "quantidade", "valor", "sacas"]) {
       if (item[campo] !== undefined && item[campo] !== null) {
         item[campo] = Number(item[campo]);
       }
@@ -116,9 +126,18 @@ const Api = (() => {
   function lerLocal() {
     try {
       const bruto = localStorage.getItem(CHAVE_LOCAL);
-      if (bruto) return JSON.parse(bruto);
+      if (bruto) {
+        const dados = JSON.parse(bruto);
+        // Dados salvos por versões antigas podem não ter "lancamentos".
+        return {
+          talhoes: dados.talhoes || [],
+          plantios: dados.plantios || [],
+          colheitas: dados.colheitas || [],
+          lancamentos: dados.lancamentos || []
+        };
+      }
     } catch (e) { /* se der erro, começa vazio */ }
-    return { talhoes: [], plantios: [], colheitas: [] };
+    return { talhoes: [], plantios: [], colheitas: [], lancamentos: [] };
   }
 
   function salvarLocal(dados) {
@@ -197,11 +216,19 @@ const Api = (() => {
     const [talhoes, plantios, colheitas] = await Promise.all([
       listar("talhoes"), listar("plantios"), listar("colheitas")
     ]);
+    // Se a tabela de lançamentos ainda não foi criada no Supabase,
+    // o backup dos demais dados continua funcionando.
+    let lancamentos = [];
+    try {
+      lancamentos = await listar("lancamentos");
+    } catch (e) {
+      console.warn("Backup sem lançamentos (tabela lancamentos indisponível).", e);
+    }
     return {
       sistema: "Controle de Plantio e Colheita",
-      versao: 1,
+      versao: 2,
       exportadoEm: new Date().toISOString(),
-      talhoes, plantios, colheitas
+      talhoes, plantios, colheitas, lancamentos
     };
   }
 
@@ -212,17 +239,20 @@ const Api = (() => {
         !Array.isArray(backup.plantios) || !Array.isArray(backup.colheitas)) {
       throw new Error("Arquivo de backup inválido.");
     }
+    // Backups antigos (versão 1) não tinham lançamentos financeiros.
+    if (!Array.isArray(backup.lancamentos)) backup.lancamentos = [];
 
     if (!usandoBanco) {
       salvarLocal({
         talhoes: backup.talhoes,
         plantios: backup.plantios,
-        colheitas: backup.colheitas
+        colheitas: backup.colheitas,
+        lancamentos: backup.lancamentos
       });
     } else {
       // No banco: apaga tudo (na ordem das relações) e reinsere o backup,
       // mantendo os ids originais para as ligações continuarem certas.
-      for (const colecao of ["colheitas", "plantios", "talhoes"]) {
+      for (const colecao of ["lancamentos", "colheitas", "plantios", "talhoes"]) {
         const { error } = await supabase
           .from(colecao).delete().neq("id", "");
         if (error) lancarErro(error, "limpar os dados para restaurar o backup");
@@ -240,7 +270,7 @@ const Api = (() => {
         return paraBanco(colecao, copia);
       });
 
-      for (const colecao of ["talhoes", "plantios", "colheitas"]) {
+      for (const colecao of ["talhoes", "plantios", "colheitas", "lancamentos"]) {
         const linhas = preparar(colecao, backup[colecao]);
         if (!linhas.length) continue;
         const { error } = await supabase.from(colecao).insert(linhas);
@@ -251,7 +281,8 @@ const Api = (() => {
     return {
       talhoes: backup.talhoes.length,
       plantios: backup.plantios.length,
-      colheitas: backup.colheitas.length
+      colheitas: backup.colheitas.length,
+      lancamentos: backup.lancamentos.length
     };
   }
 
@@ -274,6 +305,11 @@ const Api = (() => {
     criarColheita: (item) => criar("colheitas", item),
     editarColheita: (id, alt) => editar("colheitas", id, alt),
     excluirColheita: (id) => excluir("colheitas", id),
+    // Lançamentos financeiros (gastos e ganhos)
+    listarLancamentos: () => listar("lancamentos"),
+    criarLancamento: (item) => criar("lancamentos", item),
+    editarLancamento: (id, alt) => editar("lancamentos", id, alt),
+    excluirLancamento: (id) => excluir("lancamentos", id),
     // Backup
     exportarBackup,
     importarBackup

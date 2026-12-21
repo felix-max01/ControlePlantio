@@ -1,7 +1,8 @@
 # 🌾 Controle de Plantio e Colheita
 
-Sistema web para controlar talhões, plantios e colheitas, com escolha de
-cultura e campos que se adaptam a cada uma. Feito por **Félix & Sexta-feira**.
+Sistema web para controlar talhões, plantios, colheitas e os gastos e
+ganhos da lavoura, com escolha de cultura e campos que se adaptam a cada
+uma. Criado por **Félix Oliveira**.
 
 ## O que o sistema faz
 
@@ -16,6 +17,14 @@ cultura e campos que se adaptam a cada uma. Feito por **Félix & Sexta-feira**.
   edição e exclusão com confirmação.
 - **Painel**: área plantada, total colhido e produtividade por hectare,
   no geral e por talhão.
+- **Financeiro**: lançamentos de gasto/ganho por fase (Preparo da terra,
+  Plantio, Adubação, Defesa/Tratos, Mão de obra, Colheita, Pós-colheita e
+  Receita) e categoria dependente da fase, com descrição, valor em R$,
+  sacas de 60 kg (nas culturas em sacas), data, safra e talhão. Painel
+  financeiro com saldo, ganhos, gastos, gastos por fase e maiores gastos
+  por categoria, com filtro por safra e talhão, histórico com
+  editar/excluir e exportação em **planilha XLSX** (com aba de resumo) e
+  em **PDF**.
 - **Filtros** por cultura (seletor no topo) e por talhão nas listas.
 - **Backup**: botão para baixar todos os dados em JSON e botão para subir
   um backup e restaurar (com confirmação antes de substituir).
@@ -30,8 +39,9 @@ controle-plantio/
 ├── js/
 │   ├── config.js     → configuração do banco (URL e chave do Supabase)
 │   ├── culturas.js   → configuração das culturas (unidades, variedades, campos)
+│   ├── financeiro.js → fases e categorias dos lançamentos financeiros
 │   ├── api.js        → camada de acesso a dados (Supabase ou local temporário)
-│   └── app.js        → lógica da interface (abas, formulários, painel, backup)
+│   └── app.js        → lógica da interface (abas, formulários, painéis, exportações, backup)
 ├── supabase/
 │   └── schema.sql    → script que cria as tabelas no banco (rodar uma vez)
 └── README.md         → este arquivo
@@ -78,8 +88,12 @@ mais nada no código.
 2. Abra o arquivo `supabase/schema.sql` deste projeto, copie **todo** o
    conteúdo, cole no editor e clique em **Run**.
 3. Deve aparecer uma mensagem de sucesso. Isso cria as tabelas `talhoes`,
-   `plantios` e `colheitas`, já com a segurança (RLS) configurada para
-   uso pessoal, sem tela de login.
+   `plantios`, `colheitas` e `lancamentos`, já com a segurança (RLS)
+   configurada para uso pessoal, sem tela de login.
+
+   > Já tinha o banco criado por uma versão anterior, sem a tabela
+   > `lancamentos`? É só rodar o arquivo inteiro de novo: ele não apaga
+   > os dados existentes, só cria o que estiver faltando.
 
 ### 3. Ligar o site ao banco
 
@@ -112,11 +126,11 @@ mais nada no código.
 
 ### 5. Testar
 
-Abra o link publicado, cadastre um talhão, um plantio e uma colheita,
-depois baixe o backup na aba **Backup**. Se os registros continuarem lá
+Abra o link publicado, cadastre um talhão, um plantio, uma colheita e um
+lançamento na aba **Financeiro**, depois baixe o backup na aba **Backup**. Se os registros continuarem lá
 ao fechar e reabrir a página (inclusive em outro aparelho), o banco está
 funcionando. O backup em JSON continua servindo como cópia de segurança.
 
 ## Créditos
 
-Feito por **Félix & Sexta-feira**.
+Criado por **Félix Oliveira**.

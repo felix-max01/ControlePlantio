@@ -12,7 +12,7 @@
   <!-- ===== Cabeçalho ===== -->
   <header class="topo">
     <h1><img src="logo-fo.svg" alt="Logo FO — Félix Oliveira" class="logo-fo"> Controle de Plantio e Colheita</h1>
-    <p class="subtitulo">Escolha a cultura e registre talhões, plantios e colheitas.</p>
+    <p class="subtitulo">Escolha a cultura e registre talhões, plantios, colheitas e os gastos e ganhos da lavoura.</p>
   </header>
 
   <!-- ===== Seletor de cultura =====
@@ -31,6 +31,7 @@
     <button data-aba="talhoes" class="aba">Talhões</button>
     <button data-aba="plantios" class="aba">Plantios</button>
     <button data-aba="colheitas" class="aba">Colheitas</button>
+    <button data-aba="financeiro" class="aba">Financeiro</button>
     <button data-aba="backup" class="aba">Backup</button>
   </nav>
 
@@ -152,11 +153,100 @@
       </div>
     </section>
 
+    <!-- ===== Aba: Financeiro (gastos e ganhos da lavoura) ===== -->
+    <section id="aba-financeiro" class="conteudo-aba" hidden>
+      <!-- Filtros do painel financeiro e do histórico -->
+      <div class="cartao">
+        <div class="grade-2">
+          <label>Safra
+            <select id="filtroFinanceiroSafra"><option value="">Todas as safras</option></select>
+          </label>
+          <label>Talhão
+            <select id="filtroFinanceiroTalhao"><option value="">Todos os talhões</option></select>
+          </label>
+        </div>
+        <p id="avisoFinanceiro" class="dica" hidden></p>
+      </div>
+
+      <!-- Resumo: saldo, ganhos e gastos -->
+      <div class="grade-cartoes" id="cartoesFinanceiro"></div>
+
+      <div class="cartao">
+        <h2>Gastos por fase</h2>
+        <div id="gastosPorFase"></div>
+      </div>
+      <div class="cartao">
+        <h2>Maiores gastos por categoria</h2>
+        <div id="gastosPorCategoria"></div>
+      </div>
+
+      <!-- Formulário de lançamento (gasto ou ganho) -->
+      <div class="cartao">
+        <h2 id="tituloFormLancamento">Novo lançamento</h2>
+        <form id="formLancamento">
+          <input type="hidden" id="lancamentoId">
+          <!-- Botões Gasto/Ganho: definem as fases disponíveis -->
+          <div class="segmentado" role="group" aria-label="Tipo de lançamento">
+            <button type="button" id="tipoGasto" class="segmento gasto ativo">Gasto</button>
+            <button type="button" id="tipoGanho" class="segmento ganho">Ganho</button>
+          </div>
+          <div class="grade-2">
+            <label>Fase
+              <select id="lancamentoFase"></select>
+            </label>
+            <label>Categoria
+              <select id="lancamentoCategoria"></select>
+            </label>
+          </div>
+          <label>Descrição
+            <input id="lancamentoDescricao" placeholder="Ex.: 2 t de calcário, diária de roçada">
+          </label>
+          <div class="grade-2">
+            <label>Valor (R$)
+              <input id="lancamentoValor" type="number" step="0.01" min="0.01" required placeholder="0,00">
+            </label>
+            <!-- Sacas só aparece nas culturas medidas em sacas de 60 kg -->
+            <label id="rotuloLancamentoSacas">Sacas de 60 kg (opcional)
+              <input id="lancamentoSacas" type="number" step="0.01" min="0" placeholder="Ex.: 50">
+            </label>
+          </div>
+          <div class="grade-2">
+            <label>Data
+              <input id="lancamentoData" type="date" required>
+            </label>
+            <label>Safra
+              <input id="lancamentoSafra" list="listaSafras" placeholder="Ex.: 2026/27">
+              <datalist id="listaSafras"></datalist>
+            </label>
+          </div>
+          <label>Talhão
+            <select id="lancamentoTalhao"></select>
+          </label>
+          <div class="acoes-form">
+            <button type="submit" class="botao principal">Salvar lançamento</button>
+            <button type="button" class="botao" id="cancelarLancamento" hidden>Cancelar edição</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Histórico de lançamentos (respeita os filtros acima) -->
+      <div class="cartao">
+        <h2>Histórico de lançamentos</h2>
+        <div id="listaLancamentos"></div>
+        <div class="acoes-form">
+          <button type="button" class="botao" id="botaoExportarXlsx">Exportar planilha (XLSX)</button>
+          <button type="button" class="botao" id="botaoExportarPdf">Exportar PDF</button>
+        </div>
+        <p class="dica">A planilha e o PDF saem com os lançamentos do filtro atual
+           (cultura, safra e talhão selecionados).</p>
+      </div>
+    </section>
+
     <!-- ===== Aba: Backup ===== -->
     <section id="aba-backup" class="conteudo-aba" hidden>
       <div class="cartao">
         <h2>Backup dos dados</h2>
-        <p>Baixe um arquivo com todos os registros (talhões, plantios e colheitas)
+        <p>Baixe um arquivo com todos os registros (talhões, plantios, colheitas e lançamentos financeiros)
            e guarde em local seguro. Para restaurar, suba o arquivo aqui —
            os dados atuais serão substituídos após a sua confirmação.</p>
         <div class="acoes-form">
@@ -182,6 +272,12 @@
   <!-- Configuração do banco: preencha com os dados do projeto (js/config.js) -->
   <script src="js/config.js"></script>
   <script src="js/culturas.js"></script>
+  <!-- Fases e categorias dos lançamentos financeiros -->
+  <script src="js/financeiro.js"></script>
+  <!-- Bibliotecas de exportação: planilha Excel (XLSX) e relatório PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <script src="js/api.js"></script>
   <script src="js/app.js"></script>
 </body>
