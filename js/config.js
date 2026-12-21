@@ -17,8 +17,9 @@
  * NUNCA coloque aqui a chave "service_role": ela é secreta e dá acesso total.
  *
  * Enquanto os dois campos estiverem vazios, o sistema usa o adaptador
- * local temporário (dados só neste navegador). Ao preencher, ele passa
- * a gravar no banco do Supabase automaticamente.
+ * local temporário (dados só neste navegador, sem login). Ao preencher,
+ * ele passa a gravar no banco do Supabase e a pedir login (e-mail e
+ * senha): cada usuário só vê os próprios dados.
  */
 
 // Preencha com os dados do projeto da pessoa:

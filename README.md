@@ -25,9 +25,15 @@ uma. Criado por **Félix Oliveira**.
   por categoria, com filtro por safra e talhão, histórico com
   editar/excluir e exportação em **planilha XLSX** (com aba de resumo) e
   em **PDF**.
+- **Login multiusuário** (modo banco): cada pessoa cria sua conta com
+  e-mail e senha na própria tela do sistema e só vê/edita os próprios
+  dados — dá para entregar o mesmo link para várias pessoas, cada uma
+  com seu controle separado. Tem criar conta, entrar, sair e
+  "esqueci minha senha" (link de recuperação por e-mail).
 - **Filtros** por cultura (seletor no topo) e por talhão nas listas.
-- **Backup**: botão para baixar todos os dados em JSON e botão para subir
-  um backup e restaurar (com confirmação antes de substituir).
+- **Backup**: botão para baixar os dados da sua conta em JSON e botão para
+  subir um backup e restaurar (com confirmação antes de substituir;
+  restaura só na sua conta, sem mexer nos dados de outras pessoas).
 
 ## Estrutura dos arquivos
 
@@ -40,7 +46,7 @@ controle-plantio/
 │   ├── config.js     → configuração do banco (URL e chave do Supabase)
 │   ├── culturas.js   → configuração das culturas (unidades, variedades, campos)
 │   ├── financeiro.js → fases e categorias dos lançamentos financeiros
-│   ├── api.js        → camada de acesso a dados (Supabase ou local temporário)
+│   ├── api.js        → camada de acesso a dados e login (Supabase ou local temporário)
 │   └── app.js        → lógica da interface (abas, formulários, painéis, exportações, backup)
 ├── supabase/
 │   └── schema.sql    → script que cria as tabelas no banco (rodar uma vez)
@@ -69,9 +75,9 @@ o site não precisa criar conta nenhuma. O plano gratuito do Supabase é
 suficiente para este sistema.
 
 Enquanto o banco não é configurado, o sistema funciona em **modo local
-temporário** (dados só naquele navegador, via localStorage). Ao preencher
-o `js/config.js`, ele passa a gravar no banco automaticamente, sem mudar
-mais nada no código.
+temporário** (dados só naquele navegador, via localStorage, **sem
+login**). Ao preencher o `js/config.js`, ele passa a gravar no banco e a
+pedir login automaticamente, sem mudar mais nada no código.
 
 ### 1. Criar a conta e o projeto
 
@@ -88,12 +94,16 @@ mais nada no código.
 2. Abra o arquivo `supabase/schema.sql` deste projeto, copie **todo** o
    conteúdo, cole no editor e clique em **Run**.
 3. Deve aparecer uma mensagem de sucesso. Isso cria as tabelas `talhoes`,
-   `plantios`, `colheitas` e `lancamentos`, já com a segurança (RLS)
-   configurada para uso pessoal, sem tela de login.
+   `plantios`, `colheitas` e `lancamentos`, com a coluna `dono_id` e a
+   segurança (RLS) por usuário: cada pessoa logada só acessa os próprios
+   registros.
 
-   > Já tinha o banco criado por uma versão anterior, sem a tabela
-   > `lancamentos`? É só rodar o arquivo inteiro de novo: ele não apaga
-   > os dados existentes, só cria o que estiver faltando.
+   > Já tinha o banco criado por uma versão anterior (sem `lancamentos`
+   > ou sem login)? É só rodar o arquivo inteiro de novo: ele não apaga
+   > os dados existentes, só cria o que estiver faltando. Atenção:
+   > registros antigos ficam sem dono e invisíveis até serem entregues a
+   > um usuário — o fim do `schema.sql` traz o trechinho comentado para
+   > fazer isso depois que a pessoa se cadastrar.
 
 ### 3. Ligar o site ao banco
 
@@ -109,10 +119,22 @@ mais nada no código.
 4. Salve. A chave `anon` é pública por design e pode ficar no site e no
    GitHub. **Nunca** coloque a chave `service_role` no site: ela é secreta.
 
-> Atenção: como não há tela de login, quem tiver o link do site consegue
-> ver e alterar os dados. Não divulgue o link publicamente se os dados
-> forem sensíveis. O `supabase/schema.sql` explica, em comentários, como
-> restringir o acesso com login depois, se um dia precisar.
+### 3.1. Ligar o login (Authentication)
+
+1. No Supabase, abra **Authentication > Providers** e confirme que
+   **Email** está ligado (é o padrão).
+2. Em **Authentication > Providers > Email**, decida a confirmação de
+   e-mail: para uso simples (entregar para poucas pessoas), **desative
+   "Confirm email"** — assim a pessoa cria a conta no site e já entra na
+   hora, sem depender de e-mail de confirmação. Se deixar ligado, ela
+   precisa clicar no link enviado ao e-mail antes do primeiro acesso
+   (o sistema avisa isso na tela).
+3. Para o link de "esqueci minha senha" voltar para o site, em
+   **Authentication > URL Configuration** coloque a URL pública do site
+   (a do GitHub Pages) em **Site URL** e, se quiser, em **Redirect URLs**.
+
+Pronto: o mesmo link pode ser entregue para várias pessoas. Cada uma
+cria a própria conta na tela de login e enxerga só os dados dela.
 
 ### 4. Publicar no GitHub Pages
 
@@ -126,10 +148,13 @@ mais nada no código.
 
 ### 5. Testar
 
-Abra o link publicado, cadastre um talhão, um plantio, uma colheita e um
-lançamento na aba **Financeiro**, depois baixe o backup na aba **Backup**. Se os registros continuarem lá
-ao fechar e reabrir a página (inclusive em outro aparelho), o banco está
-funcionando. O backup em JSON continua servindo como cópia de segurança.
+Abra o link publicado: deve aparecer a **tela de login**. Crie sua conta
+(e-mail e senha), cadastre um talhão, um plantio, uma colheita e um
+lançamento na aba **Financeiro**, depois baixe o backup na aba **Backup**.
+Saia (botão **Sair** no topo) e crie uma segunda conta de teste: ela deve
+abrir vazia, sem ver nada da primeira. Se os registros continuarem lá ao
+fechar e reabrir a página (inclusive em outro aparelho, entrando com a
+mesma conta), o banco e o login estão funcionando.
 
 ## Créditos
 

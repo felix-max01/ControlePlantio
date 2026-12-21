@@ -9,7 +9,11 @@
 --      (em Project Settings > API) para o arquivo js/config.js do site.
 --
 -- Este script pode ser rodado mais de uma vez sem apagar os dados:
--- ele só cria as tabelas/políticas que ainda não existirem.
+-- ele só cria as tabelas/colunas/políticas que ainda não existirem.
+-- LOGIN MULTIUSUÁRIO: cada pessoa entra com e-mail e senha (Supabase Auth)
+-- e só enxerga os próprios registros (coluna dono_id + políticas RLS no
+-- fim deste arquivo). Antes de usar, confira no painel do Supabase:
+-- Authentication > Providers > Email ligado (ver README do projeto).
 --
 -- Correspondência com o site (js/api.js):
 --   talhoes   -> { id, nome, areaHa, observacoes, criadoEm }
@@ -35,6 +39,7 @@ create table if not exists public.talhoes (
   nome        text not null,
   area_ha     numeric not null default 0 check (area_ha >= 0),
   observacoes text not null default '',
+  dono_id     uuid default auth.uid() references auth.users (id) on delete cascade,
   criado_em   timestamptz not null default now()
 );
 
@@ -61,6 +66,7 @@ create table if not exists public.plantios (
   unidade_plantio     text not null default '',   -- ex.: 'mudas', 'sementes' (opcional)
   extras              jsonb not null default '{}'::jsonb,
   observacoes         text not null default '',
+  dono_id             uuid default auth.uid() references auth.users (id) on delete cascade,
   criado_em           timestamptz not null default now()
 );
 
@@ -90,6 +96,7 @@ create table if not exists public.colheitas (
   unidade     text not null default '',           -- ex.: 'sacas de 60 kg', 'toneladas'
   extras      jsonb not null default '{}'::jsonb,
   observacoes text not null default '',
+  dono_id     uuid default auth.uid() references auth.users (id) on delete cascade,
   criado_em   timestamptz not null default now()
 );
 
@@ -122,6 +129,7 @@ create table if not exists public.lancamentos (
   data         date not null,              -- data do lançamento
   safra        text not null default '',   -- ex.: '2026/27'
   talhao_id    text references public.talhoes (id) on delete set null,
+  dono_id      uuid default auth.uid() references auth.users (id) on delete cascade,
   criado_em    timestamptz not null default now()
 );
 
@@ -134,34 +142,38 @@ create index if not exists lancamentos_safra_idx   on public.lancamentos (safra)
 
 
 -- ============================================================================
+-- DONO DOS REGISTROS (login multiusuário)
+-- ----------------------------------------------------------------------------
+-- Cada registro pertence a um usuário (dono_id). Em bancos criados por
+-- versões anteriores (sem login), as linhas abaixo adicionam a coluna sem
+-- apagar nada. Registros antigos ficam com dono_id NULO e, por segurança,
+-- não aparecem para ninguém depois que as políticas novas entrarem.
+-- Para entregar os registros antigos a um usuário já cadastrado, rode
+-- DEPOIS (trocando o e-mail) o bloco comentado no fim deste arquivo.
+-- ============================================================================
+
+alter table public.talhoes     add column if not exists dono_id uuid default auth.uid() references auth.users (id) on delete cascade;
+alter table public.plantios    add column if not exists dono_id uuid default auth.uid() references auth.users (id) on delete cascade;
+alter table public.colheitas   add column if not exists dono_id uuid default auth.uid() references auth.users (id) on delete cascade;
+alter table public.lancamentos add column if not exists dono_id uuid default auth.uid() references auth.users (id) on delete cascade;
+
+-- Índices por dono (toda consulta do site filtra pelo usuário logado).
+create index if not exists talhoes_dono_idx     on public.talhoes (dono_id);
+create index if not exists plantios_dono_idx    on public.plantios (dono_id);
+create index if not exists colheitas_dono_idx   on public.colheitas (dono_id);
+create index if not exists lancamentos_dono_idx on public.lancamentos (dono_id);
+
+
+-- ============================================================================
 -- SEGURANÇA (RLS — Row Level Security)
 -- ----------------------------------------------------------------------------
--- O Supabase exige RLS ligado para a chave pública ("anon") poder acessar
--- as tabelas pelo site. As políticas abaixo são SIMPLES de propósito:
--- qualquer pessoa que tenha o link do site consegue ler e gravar os dados,
--- porque o sistema foi pensado para USO PESSOAL, sem tela de login.
---
--- ATENÇÃO: não divulgue o link publicamente se os dados forem sensíveis.
--- A chave "anon" pode ficar no site (ela é pública por design); NUNCA coloque
--- a chave "service_role" no site nem no GitHub.
---
--- COMO RESTRINGIR DEPOIS (quando quiser login):
---   1. Ative o login em Authentication > Providers (ex.: e-mail/senha).
---   2. Adicione uma coluna dono_id uuid em cada tabela, com
---      default auth.uid(), referenciando auth.users (id).
---   3. Troque as políticas abaixo por políticas só para usuários logados
---      e donos dos registros, por exemplo:
---        create policy "dono le os proprios" on public.talhoes
---          for select to authenticated using (auth.uid() = dono_id);
---        create policy "dono grava os proprios" on public.talhoes
---          for insert to authenticated with check (auth.uid() = dono_id);
---        create policy "dono edita os proprios" on public.talhoes
---          for update to authenticated
---          using (auth.uid() = dono_id) with check (auth.uid() = dono_id);
---        create policy "dono exclui os proprios" on public.talhoes
---          for delete to authenticated using (auth.uid() = dono_id);
---      (repita para plantios, colheitas e lancamentos e apague as políticas "uso pessoal")
---   4. No site, faça o login com supabase.auth antes de usar o sistema.
+-- Com login: só usuário autenticado acessa, e apenas os registros em que
+-- dono_id é ele mesmo (auth.uid()). Quem abrir o link sem entrar não vê
+-- nada; uma pessoa nunca vê nem altera os dados de outra.
+-- A chave "anon" continua pública por design (pode ficar no site/GitHub);
+-- NUNCA coloque a chave "service_role" no site.
+-- O "drop policy if exists" antes de cada política permite rodar o script
+-- de novo e remove as políticas antigas de uso pessoal (sem login).
 -- ============================================================================
 
 alter table public.talhoes     enable row level security;
@@ -169,33 +181,57 @@ alter table public.plantios    enable row level security;
 alter table public.colheitas   enable row level security;
 alter table public.lancamentos enable row level security;
 
--- Políticas simples de uso pessoal (leitura e gravação com a chave anon).
--- O "drop policy if exists" antes de cada uma permite rodar o script de novo.
+-- Remove as políticas antigas (versão sem login, acesso total pelo link).
 drop policy if exists "uso pessoal - acesso total" on public.talhoes;
-create policy "uso pessoal - acesso total" on public.talhoes
-  for all to anon, authenticated
-  using (true) with check (true);
-
 drop policy if exists "uso pessoal - acesso total" on public.plantios;
-create policy "uso pessoal - acesso total" on public.plantios
-  for all to anon, authenticated
-  using (true) with check (true);
-
 drop policy if exists "uso pessoal - acesso total" on public.colheitas;
-create policy "uso pessoal - acesso total" on public.colheitas
-  for all to anon, authenticated
-  using (true) with check (true);
-
 drop policy if exists "uso pessoal - acesso total" on public.lancamentos;
-create policy "uso pessoal - acesso total" on public.lancamentos
-  for all to anon, authenticated
-  using (true) with check (true);
 
--- Permissões de acesso às tabelas para as chaves do site (anon/authenticated).
--- Sem estes GRANTs, o Supabase bloqueia a consulta mesmo com a política acima.
+-- Políticas por dono: ler, gravar, editar e excluir só os próprios registros.
+drop policy if exists "dono acessa os proprios" on public.talhoes;
+create policy "dono acessa os proprios" on public.talhoes
+  for all to authenticated
+  using (auth.uid() = dono_id)
+  with check (auth.uid() = dono_id);
+
+drop policy if exists "dono acessa os proprios" on public.plantios;
+create policy "dono acessa os proprios" on public.plantios
+  for all to authenticated
+  using (auth.uid() = dono_id)
+  with check (auth.uid() = dono_id);
+
+drop policy if exists "dono acessa os proprios" on public.colheitas;
+create policy "dono acessa os proprios" on public.colheitas
+  for all to authenticated
+  using (auth.uid() = dono_id)
+  with check (auth.uid() = dono_id);
+
+drop policy if exists "dono acessa os proprios" on public.lancamentos;
+create policy "dono acessa os proprios" on public.lancamentos
+  for all to authenticated
+  using (auth.uid() = dono_id)
+  with check (auth.uid() = dono_id);
+
+-- Permissões de acesso às tabelas para as chaves do site.
+-- Sem estes GRANTs, o Supabase bloqueia a consulta mesmo com a política.
+-- (O RLS acima continua valendo: sem login e sem ser o dono, nada aparece.)
 grant select, insert, update, delete on public.talhoes     to anon, authenticated;
 grant select, insert, update, delete on public.plantios    to anon, authenticated;
 grant select, insert, update, delete on public.colheitas   to anon, authenticated;
 grant select, insert, update, delete on public.lancamentos to anon, authenticated;
 
--- Pronto! Agora copie a URL e a chave anon do projeto para js/config.js.
+-- ============================================================================
+-- OPCIONAL — entregar registros antigos (sem dono) a um usuário
+-- ----------------------------------------------------------------------------
+-- Se o banco já tinha dados da versão sem login, eles estão com dono_id
+-- nulo e invisíveis. Depois que a pessoa se cadastrar no site, tire os
+-- "--" das 4 linhas abaixo, troque o e-mail pelo dela e rode só esse trecho:
+--
+-- update public.talhoes     set dono_id = (select id from auth.users where email = 'pessoa@exemplo.com') where dono_id is null;
+-- update public.plantios    set dono_id = (select id from auth.users where email = 'pessoa@exemplo.com') where dono_id is null;
+-- update public.colheitas   set dono_id = (select id from auth.users where email = 'pessoa@exemplo.com') where dono_id is null;
+-- update public.lancamentos set dono_id = (select id from auth.users where email = 'pessoa@exemplo.com') where dono_id is null;
+-- ============================================================================
+
+-- Pronto! Confira o login em Authentication > Providers > Email (ligado) e
+-- copie a URL e a chave anon do projeto para js/config.js, se ainda não fez.

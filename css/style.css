@@ -169,3 +169,23 @@ th { color: #2e5b27; }
   .barra .nome { flex-basis: 104px; }
   .barra .total { flex-basis: 84px; }
 }
+
+/* ===== Login ===== */
+/* Barra com o e-mail de quem entrou e o botão Sair */
+.barra-usuario {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  background: #eaf2e2;
+  border-radius: 12px;
+  padding: 10px 16px;
+  margin-bottom: 16px;
+  font-size: 0.95rem;
+}
+
+/* Cartão centralizado da tela de login */
+.tela-login { max-width: 440px; margin: 24px auto; }
+.tela-login .acoes-form .botao { flex: 1; }
+.barra-usuario[hidden] { display: none; }

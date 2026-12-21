@@ -10,7 +10,10 @@
  *  - calcular o painel financeiro: saldo, ganhos, gastos por fase e
  *    maiores gastos por categoria (fases/categorias em js/financeiro.js);
  *  - exportar os lançamentos em planilha XLSX e em relatório PDF;
- *  - baixar e restaurar o backup em JSON.
+ *  - baixar e restaurar o backup em JSON;
+ *  - tela de login (modo banco): entrar, criar conta, recuperar senha,
+ *    sair e mostrar quem está logado. Sem login, o sistema não abre;
+ *    no modo local temporário não há login (ver js/api.js).
  */
 
 // Estado da tela: cultura selecionada e dados carregados.
@@ -23,7 +26,11 @@ const estado = {
   // Tipo do lançamento sendo digitado no formulário ("gasto" ou "ganho").
   tipoLancamento: "gasto",
   // false quando a tabela lancamentos ainda não existe no Supabase.
-  financeiroDisponivel: true
+  financeiroDisponivel: true,
+  // Usuário logado (modo banco) e de quem os dados carregados são,
+  // para não recarregar à toa a cada aviso de sessão do Supabase.
+  usuario: null,
+  dadosDoUsuarioId: null
 };
 
 // Atalho para pegar elementos pelo id.
@@ -895,6 +902,103 @@ async function subirBackup(evento) {
   }
 }
 
+/* ================= Login ================= */
+
+// Mostra a tela de login ou o sistema, conforme haja usuário logado.
+// No modo local (sem banco) o sistema abre direto, sem login.
+async function atualizarTelaAutenticacao(usuario) {
+  estado.usuario = usuario;
+  const precisaLogin = Api.usandoBanco && !usuario;
+  $("telaLogin").hidden = !precisaLogin;
+  $("areaSistema").hidden = precisaLogin;
+  $("barraUsuario").hidden = !Api.usandoBanco || !usuario;
+  if (usuario) $("emailUsuario").textContent = usuario.email || "";
+
+  if (precisaLogin) {
+    // Limpa os dados da conta anterior para nada vazar na tela.
+    estado.talhoes = []; estado.plantios = [];
+    estado.colheitas = []; estado.lancamentos = [];
+    estado.dadosDoUsuarioId = null;
+    return;
+  }
+  // Carrega os dados uma vez por usuário (o Supabase avisa a sessão
+  // várias vezes: ao abrir, ao entrar, ao renovar o acesso...).
+  const chave = usuario ? usuario.id : "local";
+  if (estado.dadosDoUsuarioId !== chave) {
+    estado.dadosDoUsuarioId = chave;
+    await carregarDados();
+  }
+}
+
+// Liga os botões da tela de login e da barra do usuário.
+function montarLogin() {
+  const mensagem = (texto) => { $("mensagemLogin").textContent = texto; };
+
+  $("formLogin").addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+    mensagem("Entrando...");
+    try {
+      await Api.entrar($("loginEmail").value, $("loginSenha").value);
+      mensagem("");
+      // Quem mostra o sistema e carrega os dados é o aviso de sessão.
+    } catch (e) { mensagem(e.message); }
+  });
+
+  $("botaoCadastrar").addEventListener("click", async () => {
+    const email = $("loginEmail").value.trim();
+    const senha = $("loginSenha").value;
+    if (!email || senha.length < 6) {
+      mensagem("Preencha e-mail e uma senha de pelo menos 6 caracteres para criar a conta.");
+      return;
+    }
+    mensagem("Criando sua conta...");
+    try {
+      const { precisaConfirmarEmail } = await Api.cadastrar(email, senha);
+      mensagem(precisaConfirmarEmail
+        ? "Conta criada! Confirme pelo link que enviamos ao seu e-mail e depois entre aqui."
+        : "Conta criada! Entrando...");
+    } catch (e) { mensagem(e.message); }
+  });
+
+  $("botaoRecuperarSenha").addEventListener("click", async () => {
+    const email = $("loginEmail").value.trim();
+    if (!email) {
+      mensagem("Digite seu e-mail no campo acima e toque de novo em \"Esqueci minha senha\".");
+      return;
+    }
+    try {
+      await Api.recuperarSenha(email);
+      mensagem("Se este e-mail tiver conta, enviamos um link para criar uma nova senha. Confira sua caixa de entrada (e o spam).");
+    } catch (e) { mensagem(e.message); }
+  });
+
+  $("botaoSair").addEventListener("click", async () => {
+    await Api.sair();
+    // O aviso de sessão volta para a tela de login e limpa os dados.
+  });
+
+  // Voltou pelo link de recuperação? O Supabase marca isso no endereço
+  // (#...type=recovery) e já deixa a pessoa logada: pede a nova senha.
+  if (location.hash.includes("type=recovery")) {
+    $("tituloLogin").textContent = "Criar nova senha";
+    $("formLogin").hidden = true;
+    $("formNovaSenha").hidden = false;
+    $("telaLogin").hidden = false;
+    $("areaSistema").hidden = true;
+  }
+  $("formNovaSenha").addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+    try {
+      await Api.definirNovaSenha($("novaSenha").value);
+      history.replaceState(null, "", location.pathname + location.search);
+      $("formNovaSenha").hidden = true;
+      $("formLogin").hidden = false;
+      $("tituloLogin").textContent = "Entrar no sistema";
+      await atualizarTelaAutenticacao(await Api.obterUsuario());
+    } catch (e) { $("mensagemNovaSenha").textContent = e.message; }
+  });
+}
+
 /* ================= Inicialização ================= */
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -933,5 +1037,13 @@ document.addEventListener("DOMContentLoaded", async () => {
   limparFormLancamento(); // data de hoje e safra sugerida
 
   aplicarCultura();
-  await carregarDados();
+
+  // Login: no modo banco, o sistema só abre (e só carrega dados) com
+  // usuário logado; no modo local, abre direto. O aviso de sessão do
+  // Supabase cuida das trocas entrar/sair sem recarregar a página.
+  montarLogin();
+  if (Api.usandoBanco) {
+    Api.aoMudarAutenticacao((usuario) => atualizarTelaAutenticacao(usuario));
+  }
+  await atualizarTelaAutenticacao(await Api.obterUsuario());
 });

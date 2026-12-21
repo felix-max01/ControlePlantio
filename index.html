@@ -13,7 +13,53 @@
   <header class="topo">
     <h1><img src="logo-fo.svg" alt="Logo FO — Félix Oliveira" class="logo-fo"> Controle de Plantio e Colheita</h1>
     <p class="subtitulo">Escolha a cultura e registre talhões, plantios, colheitas e os gastos e ganhos da lavoura.</p>
+    <!-- Barra do usuário logado (só aparece no modo banco, com login) -->
+    <div id="barraUsuario" class="barra-usuario" hidden>
+      <span>👤 <strong id="emailUsuario"></strong></span>
+      <button type="button" id="botaoSair" class="botao pequeno">Sair</button>
+    </div>
   </header>
+
+  <!-- ===== Tela de login =====
+       Aparece só quando o banco (Supabase) está configurado e ninguém
+       entrou ainda. Cada pessoa tem sua conta e só vê os próprios dados.
+       No modo local temporário (sem banco) esta tela não aparece. -->
+  <section id="telaLogin" class="cartao tela-login" hidden>
+    <h2 id="tituloLogin">Entrar no sistema</h2>
+    <p class="dica">Use seu e-mail e sua senha. Se ainda não tem conta,
+       crie uma com o botão abaixo — seus dados ficam separados dos de
+       qualquer outra pessoa.</p>
+    <form id="formLogin">
+      <label>E-mail
+        <input id="loginEmail" type="email" required autocomplete="email"
+               placeholder="voce@exemplo.com">
+      </label>
+      <label>Senha
+        <input id="loginSenha" type="password" required minlength="6"
+               autocomplete="current-password" placeholder="Sua senha">
+      </label>
+      <div class="acoes-form">
+        <button type="submit" class="botao principal" id="botaoEntrar">Entrar</button>
+        <button type="button" class="botao" id="botaoCadastrar">Criar conta</button>
+        <button type="button" class="botao" id="botaoRecuperarSenha">Esqueci minha senha</button>
+      </div>
+      <p id="mensagemLogin" class="dica" role="status"></p>
+    </form>
+    <!-- Formulário que aparece ao voltar pelo link de recuperação de senha -->
+    <form id="formNovaSenha" hidden>
+      <label>Nova senha
+        <input id="novaSenha" type="password" required minlength="6"
+               autocomplete="new-password" placeholder="Pelo menos 6 caracteres">
+      </label>
+      <div class="acoes-form">
+        <button type="submit" class="botao principal">Salvar nova senha</button>
+      </div>
+      <p id="mensagemNovaSenha" class="dica" role="status"></p>
+    </form>
+  </section>
+
+  <!-- ===== Área do sistema (some enquanto a tela de login está aberta) ===== -->
+  <div id="areaSistema">
 
   <!-- ===== Seletor de cultura =====
        Ao trocar a cultura, os formulários e unidades se adaptam (ver js/culturas.js). -->
@@ -248,7 +294,7 @@
         <h2>Backup dos dados</h2>
         <p>Baixe um arquivo com todos os registros (talhões, plantios, colheitas e lançamentos financeiros)
            e guarde em local seguro. Para restaurar, suba o arquivo aqui —
-           os dados atuais serão substituídos após a sua confirmação.</p>
+           os seus dados atuais serão substituídos após a sua confirmação (o backup é só da sua conta).</p>
         <div class="acoes-form">
           <button id="botaoBaixarBackup" class="botao principal">⬇ Fazer backup (baixar)</button>
           <label class="botao arquivo">
@@ -260,6 +306,7 @@
       </div>
     </section>
   </main>
+  </div><!-- fim da área do sistema -->
 
   <!-- ===== Rodapé ===== -->
   <footer class="rodape">
