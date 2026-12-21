@@ -1,0 +1,9 @@
+<!-- Logo FO — Félix Oliveira -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 140">
+  <rect width="200" height="140" rx="18" fill="#14181a"/>
+  <text x="28" y="98" font-family="Arial, Helvetica, sans-serif" font-size="82" font-weight="800" fill="#ffffff">F</text>
+  <circle cx="132" cy="72" r="38" fill="none" stroke="#ffffff" stroke-width="15"/>
+  <path d="M100 48 A38 38 0 0 1 160 44" fill="none" stroke="#37c93a" stroke-width="15" stroke-linecap="round"/>
+  <path d="M152 30 q22 -18 30 -4 q-6 20 -28 16 q-6 -6 -2 -12z" fill="#57e33d"/>
+  <path d="M132 96 q14 -34 34 -58" fill="none" stroke="#37c93a" stroke-width="5" stroke-linecap="round"/>
+</svg>

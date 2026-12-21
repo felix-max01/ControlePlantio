@@ -128,3 +128,6 @@ th { color: #2e5b27; }
 
 /* ===== Rodapé ===== */
 .rodape { text-align: center; color: #5a6b52; padding: 24px 16px 32px; font-size: 0.9rem; }
+
+/* Logo FO no topo */
+.logo-fo{height:44px;vertical-align:middle;border-radius:8px;margin-right:8px}
